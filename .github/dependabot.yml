@@ -1,0 +1,47 @@
+# Dependabot no admite comodines (Neo/**): cada rama tiene su propia entrada con target-branch.
+version: 2
+updates:
+  # Neo/1.21.1
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    target-branch: "Neo/1.21.1"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "gradle"
+    directory: "/"
+    target-branch: "Neo/1.21.1"
+    schedule:
+      interval: "weekly"
+  # Neo/26.1.2
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    target-branch: "Neo/26.1.2"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "gradle"
+    directory: "/"
+    target-branch: "Neo/26.1.2"
+    schedule:
+      interval: "weekly"
+  # Neo/26.2
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    target-branch: "Neo/26.2"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "gradle"
+    directory: "/"
+    target-branch: "Neo/26.2"
+    schedule:
+      interval: "weekly"
+  # Neo/26.3
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    target-branch: "Neo/26.3"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "gradle"
+    directory: "/"
+    target-branch: "Neo/26.3"
+    schedule:
+      interval: "weekly"
