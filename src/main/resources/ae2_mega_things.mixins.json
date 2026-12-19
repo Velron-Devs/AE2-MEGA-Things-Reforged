@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "velrondevs.ae2_mega_things.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "MixinAE2ThingsCommand",
+    "MixinDISKCellHandler",
+    "MixinDISKCellInventory"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

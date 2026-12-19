@@ -1,0 +1,211 @@
+plugins {
+    id 'eclipse'
+    id 'idea'
+    id 'maven-publish'
+    id 'net.neoforged.moddev' version '2.0.143'
+}
+
+version = mcversion + "-" + mod_version + "-" + tag_lanzador
+group = mod_group_id
+
+base {
+    archivesName = mod_name
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+neoForge {
+    // Version de NeoForge a usar (antes iba como dependency "net.neoforged:neoforge:...").
+    version = neoversion
+
+    accessTransformers {
+        file('src/main/resources/META-INF/accesstransformer.cfg')
+    }
+
+    runs {
+        client {
+            client()
+            systemProperty 'neoforge.enabledGameTestNamespaces', mod_id
+            def world = findProperty('vm_world') ?: 'world'
+            if (world && file("run/saves/${world}").isDirectory()) {
+                programArguments.addAll '--quickPlaySingleplayer', world.toString()
+            }
+        }
+
+        server {
+            server()
+            programArgument '--nogui'
+            systemProperty 'neoforge.enabledGameTestNamespaces', mod_id
+        }
+
+        gameTestServer {
+            type = "gameTestServer"
+            systemProperty 'neoforge.enabledGameTestNamespaces', mod_id
+        }
+
+        data {
+            data()
+            programArguments.addAll '--mod', mod_id,
+                                    '--all',
+                                    '--output', file('src/generated/resources/').getAbsolutePath(),
+                                    '--existing', file('src/main/resources/').getAbsolutePath()
+        }
+
+        configureEach {
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            logLevel = org.slf4j.event.Level.DEBUG
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+    }
+}
+
+sourceSets.main.resources { srcDir 'src/generated/resources' }
+
+repositories {
+    mavenCentral()
+
+    // AE2 Things (Velron-Devs, servido por JitPack desde su repositorio de GitHub)
+    maven {
+        name = 'JitPack'
+        url = 'https://jitpack.io'
+        content {
+            includeGroup 'com.github.Velron-Devs'
+        }
+    }
+
+    // Applied Energistics 2 y GuideME (Maven oficial de AE2, alojado en NeoForged)
+    maven {
+        name = 'NeoForged'
+        url = 'https://maven.neoforged.net/releases'
+        content {
+            includeGroup 'org.appliedenergistics'
+        }
+    }
+
+    // JEI
+    maven {
+        name = 'BlameJared'
+        url = 'https://maven.blamejared.com'
+        content {
+            includeGroup 'mezz.jei'
+        }
+    }
+
+    // Mekanism (Maven oficial)
+    maven {
+        name = 'ModMaven'
+        url = 'https://modmaven.dev/'
+        content {
+            includeGroup 'mekanism'
+        }
+    }
+
+    // MEGA Cells y Applied Mekanistics (CurseMaven; en 1.21.1 no hay fork de Velron-Devs)
+    maven {
+        name = 'Curse Maven'
+        url = 'https://cursemaven.com'
+        content {
+            includeGroup 'curse.maven'
+        }
+    }
+}
+
+dependencies {
+    // Applied Energistics 2 (GuideME entra como dependencia de runtime transitiva)
+    implementation "org.appliedenergistics:appliedenergistics2:${ae2_version}"
+
+    // ae2 things (fork de Velron-Devs, rama Neo/1.21.1)
+    implementation "com.github.Velron-Devs:AE2-Things-NeoForge:${ae2things_version}-neoforge-${mcversion}"
+
+    // megacells (original por CurseMaven; en 1.21.1 el fork de Velron-Devs no va a git)
+    implementation "curse.maven:mega-cells-622112:${megacells_file_id}"
+
+    // mekanism (api para compilar la integracion opcional, completo para el runtime de desarrollo)
+    compileOnly "mekanism:Mekanism:${mekanism_version_full}:api"
+    runtimeOnly "mekanism:Mekanism:${mekanism_version_full}"
+
+    // applied mekanistics (integracion opcional: discos de quimicos)
+    compileOnly "curse.maven:applied-mekanistics-574300:${appmek_file_id}"
+    runtimeOnly "curse.maven:applied-mekanistics-574300:${appmek_file_id}"
+
+    // jei
+    compileOnly "mezz.jei:jei-${mcversion}-neoforge-api:${jei_version}"
+    runtimeOnly "mezz.jei:jei-${mcversion}-neoforge:${jei_version}"
+}
+
+tasks.withType(ProcessResources).configureEach {
+    var replaceProperties = [
+        minecraft_version: mcversion,
+        minecraft_version_range: minecraft_version_range,
+        neo_version: neoversion,
+        neo_version_range: neo_version_range,
+        loader_version_range: loader_version_range,
+        mod_id: mod_id,
+        mod_license: mod_license,
+        mod_name: mod_name,
+        mod_named: mod_named,
+        mod_version: mod_version,
+        mod_authors: mod_authors,
+        mod_description: mod_description,
+        ae2_version: ae2_version,
+        megacells_version: megacells_version,
+        ae2things_version: ae2things_version,
+        appmek_version: appmek_version,
+    ]
+
+    inputs.properties replaceProperties
+
+    // El cache del datagen no va en el jar; el LICENSE (LGPL) si.
+    exclude '.cache/**'
+    from(rootProject.file('LICENSE')) {
+        rename { "LICENSE_${mod_id}" }
+    }
+
+    filesMatching(['META-INF/neoforge.mods.toml', 'pack.mcmeta']) {
+        expand replaceProperties + [project: project]
+    }
+}
+
+tasks.named('jar', Jar).configure {
+    manifest {
+        attributes([
+            "Specification-Title"     : mod_name,
+            "Specification-Vendor"    : mod_authors,
+            "Specification-Version"   : "1",
+            "Implementation-Title"    : project.name,
+            "Implementation-Version"  : project.version,
+            "Implementation-Vendor"   : mod_authors,
+            "Implementation-Timestamp": new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")
+        ])
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+publishing {
+    publications {
+        register('mavenJava', MavenPublication) {
+            from components.java
+            groupId = project.group
+            artifactId = project.base.archivesName.get()
+            // Same shape as the JitPack tag: <modversion>-<loader>-<mcversion>
+            version = "${mod_version}-${tag_lanzador.toLowerCase()}-${mcversion}"
+        }
+    }
+    repositories {
+        maven {
+            url "file://${project.projectDir}/repo"
+        }
+    }
+}
