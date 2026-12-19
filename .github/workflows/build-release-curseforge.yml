@@ -111,7 +111,7 @@ jobs:
             --arg name "$(basename "$jar" .jar)" --arg mc "$MC" --arg loader "$LOADER_NAME" --arg java "Java $JAVA" \
             '{changelog: $changelog, changelogType: "markdown", releaseType: $type, displayName: $name,
               gameVersionNames: [$mc, $loader, $java, "Client", "Server"],
-              relations: {projects: [{slug: "applied-energistics-2", type: "requiredDependency"}, {slug: "ae2-things-neoforge", type: "requiredDependency"}]}}')
+              relations: {projects: [{slug: "applied-energistics-2", type: "requiredDependency"}]}}')
 
           echo "Uploading $jar to CurseForge project $CURSEFORGE_PROJECT_ID as a $RELEASE_TYPE for $LOADER_NAME $MC"
           curl -sS --fail-with-body -X POST \
