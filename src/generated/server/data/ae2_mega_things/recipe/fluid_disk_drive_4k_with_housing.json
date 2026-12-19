@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "ae2_mega_things:fluid_disk_housing",
+    "ae2:cell_component_4k"
+  ],
+  "result": {
+    "id": "ae2_mega_things:fluid_disk_drive_4k"
+  }
+}

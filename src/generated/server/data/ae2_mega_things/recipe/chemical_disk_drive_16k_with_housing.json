@@ -1,0 +1,17 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "appmek"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "ae2_mega_things:chemical_disk_housing",
+    "ae2:cell_component_16k"
+  ],
+  "result": {
+    "id": "ae2_mega_things:chemical_disk_drive_16k"
+  }
+}

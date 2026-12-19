@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "c": "megacells:cell_component_1m",
+    "m": "megacells:mega_item_cell_housing",
+    "n": "#c:ingots/netherite",
+    "q": "ae2:quartz_vibrant_glass",
+    "r": "#c:dusts/redstone"
+  },
+  "pattern": [
+    "qrq",
+    "rcr",
+    "nmn"
+  ],
+  "result": {
+    "id": "ae2_mega_things:item_disk_drive_1m"
+  }
+}

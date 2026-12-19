@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "c": "ae2:cell_component_256k",
+    "m": "ae2:fluid_cell_housing",
+    "n": "#c:ingots/netherite",
+    "q": "ae2:quartz_vibrant_glass",
+    "r": "#c:dusts/redstone"
+  },
+  "pattern": [
+    "qrq",
+    "rcr",
+    "nmn"
+  ],
+  "result": {
+    "id": "ae2_mega_things:fluid_disk_drive_256k"
+  }
+}
